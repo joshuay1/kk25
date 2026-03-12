@@ -1,0 +1,169 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Kultur Komitee Winterthur Auswertung</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/sortable-theme-light.css" />
+    <script type="module" src="./js/main.js"></script>
+    <link rel="icon" href="img/arrow.png" data-rh="true">
+    <link rel="preload" href="js/methodOfEqualSharesWorker.js" as="worker" />
+</head>
+
+<body>
+    <main>
+        <div class="left-side">
+            <h1>KULTUR KOMITEE Winterthur 2025</h1>
+
+            <div id="fileInfo" style="display: none;">
+                <!-- <img src="img/file-earmark-check.svg" width="50"> -->
+                <div></div>
+            </div>
+
+            <div id="customBox">
+            <!-- Modification to the totalBudget slider in index.html -->
+            <div data-field="totalBudget">
+                    <h2>Used Budget</h2>
+                    <div class="slider-container" style="padding: 10px 0;">
+                        <input type="range" id="totalBudget" name="totalBudget" 
+                            min="10000" max="2000000" value="1690000" step="5000"
+                            oninput="updateBudgetFromSlider(this.value)" 
+                            style="width: 100%; display: block;">
+                        <output for="totalBudget" 
+                                style="text-align: center; display: block; margin-top: 10px; position: relative; font-weight: bold; font-size: 1.2em;"
+                        >0</output>
+                        <div id="budget-usage-indicator" style="margin-top: 5px; height: 8px; background-color: #f0f0f0; border-radius: 4px; position: relative;">
+                            <div id="budget-usage-bar" style="height: 100%; width: 0%; background-color: #00c473; border-radius: 4px; transition: width 0.3s ease;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+<script>
+    // Function to update budget display when slider changes, but keep it hidden
+    function updateBudgetFromSlider(value) {
+        // This function is a placeholder - the actual implementation will be in budgetDisplay.js
+        // We keep this as the oninput handler but the slider itself is hidden
+    }
+</script>
+
+            <div id="customBox">
+                <div data-field="groupIndiRatio">
+                    <h2>Wirkungsfeld : Individuell</h2>
+                    <div class="slider-container" style="padding: 10px 0;">
+                        <input type="range" id="groupIndiRatio" min="0" max="1" value="0.5" step="0.1" style="width: 100%;">
+                        <output id="ratioOutput"
+                                style="text-align: center; display: block; margin-top: 10px;"
+                        >50:50</output>
+                    </div>
+                </div>
+            </div>
+
+            <div id="customBox" style="display: none;">
+                <h2>Other settings</h2>
+
+                <details data-field="tieBreaking">
+                    <summary><strong>Tie-breaking</strong>: In favor of higher vote count, then lower cost</summary>
+                    <div id="tieBreakingList"></div>
+                    <div id="unusedTieBreakingMethods"></div>
+                </details>
+
+                <details data-field="completion">
+                    <summary><strong>Completion method</strong>: Repeated increase of voter budgets by 1 currency unit, followed by utilitarian completion</summary>
+                    <label>
+                        <input type="radio" name="completion_method" value="none">
+                        None
+                    </label>
+                    <label>
+                        <input type="radio" name="completion_method" value="utilitarian">
+                        Utilitarian (select projects with highest vote count)
+                    </label>
+                    <label>
+                        <input type="radio" name="completion_method" value="add1">
+                        Repeated +1 (Add1)
+                    </label>
+                    <label>
+                        <input type="radio" name="completion_method" value="add1u" checked>
+                        Repeated +1, then utilitarian (Add1u)
+                    </label>
+
+                    <div id="add1options" style="display: none;">
+                        <label>
+                            <input type="checkbox" name="add_1_exhaustive" id="add_1_exhaustive" checked>
+                            Stop process when exhaustive
+                        </label>
+                        <label>
+                            <input type="checkbox" name="add_1_integral" id="add_1_integral" checked>
+                            Use integral endowments
+                        </label>
+                    </div>
+                </details>
+
+                <details data-field="comparison">
+                    <summary><strong>Comparison step</strong>: None</summary>
+                    <label>
+                        <input type="radio" name="comparison_step" value="none" checked>
+                        None
+                    </label>
+                    <label>
+                        <input type="radio" name="comparison_step" value="satisfaction">
+                        Popularity wrt. voter satisfaction
+                    </label>
+                    <label>
+                        <input type="radio" name="comparison_step" value="exclusionRatio">
+                        Popularity wrt. exclusion ratio
+                    </label>
+                </details>
+
+                <details data-field="accuracy">
+                    <summary><strong>Numerical accuracy</strong>: Use floating point numbers</summary>
+                    <label>
+                        <input type="radio" name="accuracy" value="floats" checked>
+                        Floating point (faster, for testing)
+                    </label>
+                    <label>
+                        <input type="radio" name="accuracy" value="fractions">
+                        Exact fractions (slower, official results)
+                    </label>
+                </details>
+            </div>
+        </div>
+        <div class="right-side">
+            <h2 id="results-header" style="display: none;">Auswertung: Method of Equal Shares for Hybrid Votes</h2>
+        
+            <div id="progress" style="display: none; margin-bottom:10px;">
+                <span id="progress-text"></span>
+            </div>
+
+            <section id="results-section">
+                <!-- Project results table will be inserted here -->
+            </section>
+
+            <!-- 🔹 Budget Chart will be inserted here, after project table -->
+            <div id="budget-overview"></div>
+
+            <!-- 🔹 Budget Usage Table will be inserted below the budget chart -->
+            <div id="budget-usage"></div>
+
+            <div id="drop-overlay">
+                <div id="drop-overlay-instruction">
+                    Drop a .pb file to import.
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <a id="disclaimer"
+       style="line-height: 0.4rem; margin: 40px;"
+    >
+      The Kultur Komitee Auswertung platform was developed by Joshua C. Yang (joyang@ethz.ch),
+      adapted from the "Method of Equal Shares: Online Computation Tool" by Dominik Peters.
+    </a>
+
+    <script src="https://unpkg.com/@popperjs/core@2"></script>
+    <script src="https://unpkg.com/tippy.js@6"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+</body>
+</html>
